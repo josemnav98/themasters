@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>The Masters Prediction Game</title>
+
+  <!-- Google Fonts: Montserrat (similar to BentonSans) -->
+
+  <link href=https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap rel="stylesheet">
+
+  <style>
+
+    body {
+
+      background-color: #005035;
+
+      color: #fff;
+
+      font-family: 'Montserrat', Arial, sans-serif;
+
+      margin: 0;
+
+      padding: 0;
+
+    }
+
+    .container {
+
+      max-width: 600px;
+
+      margin: 40px auto;
+
+      background: rgba(0,0,0,0.2);
+
+      border-radius: 12px;
+
+      padding: 32px;
+
+      box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+
+    }
+
+    h1 {
+
+      color: #FFD700;
+
+      text-align: center;
+
+      margin-bottom: 24px;
+
+      font-size: 2.2em;
+
+      letter-spacing: 2px;
+
+      font-family: 'Montserrat', Arial, sans-serif;
+
+      font-weight: 700;
+
+    }
+
+    label {
+
+      display: block;
+
+      margin-top: 12px;
+
+      font-weight: 700;
+
+    }
+
+    input[type="text"], input[type="email"], select {
+
+      width: 100%;
+
+      padding: 8px;
+
+      margin-top: 4px;
+
+      border-radius: 6px;
+
+      border: none;
+
+      font-size: 1em;
+
+      font-family: 'Montserrat', Arial, sans-serif;
+
+      box-sizing: border-box;
+
+    }
+
+    input[type="submit"] {
+
+      background: #FFD700;
+
+      color: #005035;
+
+      font-weight: bold;
+
+      border: none;
+
+      border-radius: 6px;
+
+      padding: 10px 20px;
+
+      margin-top: 20px;
+
+      cursor: pointer;
+
+      font-size: 1.1em;
+
+      transition: background 0.2s;
+
+      font-family: 'Montserrat', Arial, sans-serif;
+
+    }
+
+    input[type="submit"]:hover {
+
+      background: #FFC300;
+
+    }
+
+    .error {
+
+      color: #FFD700;
+
+      margin-top: 10px;
+
+      text-align: center;
+
+      font-family: 'Montserrat', Arial, sans-serif;
+
+    }
+
+    .stats {
+
+      margin-top: 32px;
+
+      background: rgba(255,255,255,0.08);
+
+      border-radius: 8px;
+
+      padding: 14px;
+
+    }
+
+    .stats h3 {
+
+      color: #FFD700;
+
+      margin-bottom: 10px;
+
+      font-size: 1.1em;
+
+      font-family: 'Montserrat', Arial, sans-serif;
+
+      font-weight: 700;
+
+    }
+
+    .stats-list {
+
+      list-style: decimal;
+
+      margin-left: 20px;
+
+      color: #FFD700;
+
+    }
+
+    .stats-list li {
+
+      color: #fff;
+
+      margin-bottom: 4px;
+
+      font-family: 'Montserrat', Arial, sans-serif;
+
+    }
+
+    .hidden {
+
+      display: none;
+
+    }
+
+    @media (max-width: 700px) {
+
+      .container {
+
+        max-width: 98vw;
+
+        padding: 10vw 2vw;
+
+        box-sizing: border-box;
+
+      }
+
+      h1 {
+
+        font-size: 1.4em;
+
+      }
+
+      label, input, select {
+
+        font-size: 1em;
+
+      }
+
+      input[type="submit"] {
+
+        font-size: 1em;
+
+        padding: 10px;
+
+      }
+
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+  <div class="container">
+
+    <h1>The Masters Prediction Game</h1>
+
+    <form id="porraForm" autocomplete="off">
+
+      <label for="nombre">Name:</label>
+
+      <input type="text" id="nombre" name="nombre" required>
+
+      <label for="email">Email:</label>
+
+      <input type="email" id="email" name="email" required pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$" title="Please enter a valid email address">
+
+      <label for="jugador1">Player 1:</label>
+
+      <select id="jugador1" name="jugador1" required></select>
+
+      <label for="jugador2">Player 2:</label>
+
+      <select id="jugador2" name="jugador2" required></select>
+
+      <label for="jugador3">Player 3:</label>
+
+      <select id="jugador3" name="jugador3" required></select>
+
+      <label for="jugador4">Player 4:</label>
+
+      <select id="jugador4" name="jugador4" required></select>
+
+      <input type="submit" value="Submit Picks">
+
+      <div class="error" id="errorMsg"></div>
+
+    </form>
+
+    <div class="stats hidden" id="stats">
+
+      <h3>Top 5 Most Picked Players</h3>
+
+      <ol class="stats-list" id="topPlayers"></ol>
+
+    </div>
+
+  </div>
+
+  <script>
+
+    // List of players
+
+    const jugadores = [
+
+      "Scottie Scheffler", "Jon Rahm", "Rory McIlroy", "Xander Schauffele", "Tommy Fleetwood",
+
+      "Matt Fitzpatrick", "Cameron Young", "Robert MacIntyre", "Russell Henley", "Ludvig Aberg",
+
+      "Bryson DeChambeau", "Hideki Matsuyama", "Si Woo Kim", "Collin Morikawa", "Min Woo Lee",
+
+      "Jake Knapp", "Jacob Bridgeman", "Patrick Cantlay", "Akshay Bhatia", "Maverick McNealy",
+
+      "Sam Burns", "Viktor Hovland", "J.J. Spaun", "Nicolai Hojgaard", "Alex Noren",
+
+      "Chris Gotterup", "Harris English", "Ben Griffin", "Shane Lowry", "Adam Scott",
+
+      "Harry Hall", "Sepp Straka", "Justin Rose", "Justin Thomas", "Jason Day", "Ryan Gerard",
+
+      "Corey Conners", "Jordan Spieth", "Kurt Kitayama", "Nick Taylor", "Patrick Reed",
+
+      "Keegan Bradley", "Rasmus Hojgaard", "Daniel Berger", "Casey Jarvis", "Ryan Fox",
+
+      "Carlos Ortiz", "Tyrrell Hatton", "Michael Kim", "Matt McCarty", "Marco Penge",
+
+      "Gary Woodland", "Aaron Rai", "Kristoffer Reitan", "Nico Echavarria", "Brian Harman",
+
+      "Max Greyserman", "Wyndham Clark", "Andrew Novak", "Sami Valimaki", "Cameron Smith",
+
+      "Tom McKibbin", "Haotong Li", "Brooks Koepka", "Rasmus Neergaard-Petersen", "Sungjae Im",
+
+      "Michael Brennan", "Max Homa", "Johnny Keefer", "Sergio Garcia", "Dustin Johnson",
+
+      "Zach Johnson", "Charl Schwartzel", "Bubba Watson", "Aldrich Potgieter", "Davis Riley",
+
+      "Brian Campbell", "Danny Willett", "Fred Couples", "Naoyuki Kataoka", "Angel Cabrera",
+
+      "Jackson Herrington", "Vijay Singh", "Ethan Fang", "Brandon Holtz", "Mike Weir",
+
+      "Fifa Laopakdee", "Matteo Pulcini", "Jose Maria Olazabal", "Mason Howell"
+
+    ];
+
+ 
+
+    // SheetDB endpoint
+
+    const PICKS_URL = 'https://sheetdb.io/api/v1/cn8d3ru8d4e87';
+
+ 
+
+    // Fill dropdowns
+
+    function fillDropdowns() {
+
+      const selects = [
+
+        document.getElementById('jugador1'),
+
+        document.getElementById('jugador2'),
+
+        document.getElementById('jugador3'),
+
+        document.getElementById('jugador4')
+
+      ];
+
+      selects.forEach(select => {
+
+        select.innerHTML = '<option value="">Select a player</option>';
+
+        jugadores.forEach(jugador => {
+
+          const option = document.createElement('option');
+
+          option.value = jugador;
+
+          option.textContent = jugador;
+
+          select.appendChild(option);
+
+        });
+
+      });
+
+    }
+
+ 
+
+    // Prevent duplicate selections
+
+    function updateDropdowns() {
+
+      const selects = [
+
+        document.getElementById('jugador1'),
+
+        document.getElementById('jugador2'),
+
+        document.getElementById('jugador3'),
+
+        document.getElementById('jugador4')
+
+      ];
+
+      const selected = selects.map(s => s.value);
+
+      selects.forEach((select, idx) => {
+
+        const prev = select.value;
+
+        select.innerHTML = '<option value="">Select a player</option>';
+
+        jugadores.forEach(jugador => {
+
+          if (selected.includes(jugador) && selected[idx] !== jugador) return;
+
+          const option = document.createElement('option');
+
+          option.value = jugador;
+
+          option.textContent = jugador;
+
+          if (jugador === prev) option.selected = true;
+
+          select.appendChild(option);
+
+        });
+
+      });
+
+    }
+
+ 
+
+    // Initialize dropdowns
+
+    fillDropdowns();
+
+ 
+
+    // Update dropdowns on change
+
+    ['jugador1', 'jugador2', 'jugador3', 'jugador4'].forEach(id => {
+
+      document.getElementById(id).addEventListener('change', updateDropdowns);
+
+    });
+
+ 
+
+    // Show only Top 5 Most Picked Players from SheetDB
+
+    const topPlayersList = document.getElementById('topPlayers');
+
+    const statsDiv = document.getElementById('stats');
+
+    function mostrarTop5() {
+
+      fetch(PICKS_URL)
+
+        .then(response => response.json())
+
+        .then(data => {
+
+          // Calculate top 5 most picked players
+
+          const count = {};
+
+          data.forEach(sel => {
+
+            [sel.Player1, sel.Player2, sel.Player3, sel.Player4].forEach(j => {
+
+              if (j) {
+
+                count[j] = (count[j] || 0) + 1;
+
+              }
+
+            });
+
+          });
+
+          // Convert to array and sort
+
+          const sorted = Object.entries(count)
+
+            .sort((a, b) => b[1] - a[1])
+
+            .slice(0, 5);
+
+          // Show top 5
+
+          topPlayersList.innerHTML = '';
+
+          sorted.forEach(([name, times]) => {
+
+            const li = document.createElement('li');
+
+            li.textContent = `${name} (${times} picks)`;
+
+            topPlayersList.appendChild(li);
+
+          });
+
+          // Show stats section only if there are picks
+
+          if (sorted.length > 0) {
+
+            statsDiv.classList.remove('hidden');
+
+          } else {
+
+            statsDiv.classList.add('hidden');
+
+          }
+
+        })
+
+        .catch(() => {
+
+          topPlayersList.innerHTML = '<li>Error loading stats.</li>';
+
+          statsDiv.classList.remove('hidden');
+
+        });
+
+    }
+
+ 
+
+    // Submit selection
+
+    const form = document.getElementById('porraForm');
+
+    const errorMsg = document.getElementById('errorMsg');
+
+    form.addEventListener('submit', function(e) {
+
+      e.preventDefault();
+
+      errorMsg.textContent = '';
+
+      const data = {
+
+        Name: form.nombre.value.trim(),
+
+        Email: form.email.value.trim(),
+
+        Player1: form.jugador1.value,
+
+        Player2: form.jugador2.value,
+
+        Player3: form.jugador3.value,
+
+        Player4: form.jugador4.value
+
+      };
+
+      // Validation
+
+      if (!data.Name || !data.Email || !data.Player1 || !data.Player2 || !data.Player3 || !data.Player4) {
+
+        errorMsg.textContent = 'Please complete all fields.';
+
+        return;
+
+      }
+
+      // Enhanced email validation
+
+      const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
+      if (!emailPattern.test(data.Email)) {
+
+        errorMsg.textContent = 'Please enter a valid email address.';
+
+        return;
+
+      }
+
+      const picks = [data.Player1, data.Player2, data.Player3, data.Player4];
+
+      if (new Set(picks).size !== 4) {
+
+        errorMsg.textContent = 'You cannot pick the same player more than once.';
+
+        return;
+
+      }
+
+      fetch(PICKS_URL, {
+
+        method: 'POST',
+
+        headers: { 'Content-Type': 'application/json' },
+
+        body: JSON.stringify({ data })
+
+      })
+
+      .then(response => response.json())
+
+      .then(() => {
+
+        form.reset();
+
+        fillDropdowns();
+
+        mostrarTop5();
+
+      })
+
+      .catch(() => {
+
+        errorMsg.textContent = 'Error saving your picks. Please try again.';
+
+      });
+
+    });
+
+ 
+
+    // Show Top 5 on load
+
+    mostrarTop5();
+
+  </script>
+
+</body>
+
+</html>
